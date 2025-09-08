@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Activities Widget</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+        
+        .widget-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        activities-widget {
+            display: block;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .activity {
+            display: none;
+            animation: fadeIn 0.5s ease;
+            text-align: left;
+        }
+        
+        .activity.active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        .img-container {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            height: 300px;
+        }
+        
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .img-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            padding: 20px;
+            color: white;
+        }
+        
+        .img-overlay h3 {
+            margin-bottom: 5px;
+            font-size: 1.5rem;
+        }
+        
+        .text-content {
+            padding: 10px;
+        }
+        
+        .text-content p {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #555;
+        }
+        
+        .features {
+            list-style: none;
+            margin: 20px 0;
+        }
+        
+        .features li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        
+        .features li i {
+            color: #3498db;
+            margin-right: 10px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+        
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #3498db;
+            color: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 18px;
+        }
+        
+        .nav-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .indicator {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 8px;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .dot.active {
+            background: #3498db;
+            transform: scale(1.2);
+        }
+        
+        .footer {
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .activity.active {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .img-container {
+                height: 250px;
+            }
+            
+            .widget-container {
+                margin: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Business Activities</h1>
+        <p class="subtitle">Explore our professional services and business solutions</p>
+        
+        <div class="widget-container">
+            <activities-widget>
+                <div class="activity">
+                    <div class="img-container">
+                        <img src="https://picsum.photos/id/1/600/400" alt="Business Meeting">
+                        <div class="img-overlay">
+                            <h3>Strategic Planning</h3>
+                            <p>Professional consulting</p>
+                        </div>
+                    </div>
+                    <div class="text-content">
+                        <p>Our strategic planning services help businesses define their vision, identify opportunities, and create actionable roadmaps for growth. We work with you to develop comprehensive strategies that align with your business goals.</p>
+                        <ul class="features">
+                            <li><i class="fas fa-check-circle"></i> Market analysis and research</li>
+                            <li><i class="fas fa-check-circle"></i> SWOT analysis</li>
+                            <li><i class="fas fa-check-circle"></i> Goal setting and KPI development</li>
+                            <li><i class="fas fa-check-circle"></i> Implementation planning</li>
+                        </ul>
+                        <a href="#" class="btn">Learn More</a>
+                    </div>
+                </div>
+                
+                <div class="activity">
+                    <div class="img-container">
+                        <img src="https://picsum.photos/id/20/600/400" alt="Financial Analysis">
+                        <div class="img-overlay">
+                            <h3>Financial Consulting</h3>
+                            <p>Maximize your financial health</p>
+                        </div>
+                    </div>
+                    <div class="text-content">
+                        <p>Our financial experts provide comprehensive analysis and recommendations to improve your company's financial performance. We help you optimize costs, increase profitability, and make data-driven financial decisions.</p>
+                        <ul class="features">
+                            <li><i class="fas fa-check-circle"></i> Financial statement analysis</li>
+                            <li><i class="fas fa-check-circle"></i> Budgeting and forecasting</li>
+                            <li><i class="fas fa-check-circle"></i> Cash flow management</li>
+                            <li><i class="fas fa-check-circle"></i> Investment strategy</li>
+                        </ul>
+                        <a href="#" class="btn">Learn More</a>
+                    </div>
+                </div>
+                
+                <div class="activity">
+                    <div class="img-container">
+                        <img src="https://picsum.photos/id/60/600/400" alt="Marketing Strategy">
+                        <div class="img-overlay">
+                            <h3>Marketing Solutions</h3>
+                            <p>Reach your target audience</p>
+                        </div>
+                    </div>
+                    <div class="text-content">
+                        <p>Our marketing team develops customized strategies to increase your brand visibility, engage your target audience, and drive conversions. We combine creative approaches with data-driven insights for maximum impact.</p>
+                        <ul class="features">
+                            <li><i class="fas fa-check-circle"></i> Digital marketing campaigns</li>
+                            <li><i class="fas fa-check-circle"></i> Brand development</li>
+                            <li><i class="fas fa-check-circle"></i> Social media management</li>
+                            <li><i class="fas fa-check-circle"></i> SEO and content strategy</li>
+                        </ul>
+                        <a href="#" class="btn">Learn More</a>
+                    </div>
+                </div>
+                
+                <div class="activity">
+                    <div class="img-container">
+                        <img src="https://picsum.photos/id/100/600/400" alt="Team Collaboration">
+                        <div class="img-overlay">
+                            <h3>Team Development</h3>
+                            <p>Build high-performing teams</p>
+                        </div>
+                    </div>
+                    <div class="text-content">
+                        <p>We offer comprehensive team development programs designed to enhance collaboration, communication, and productivity. Our approach helps create a positive work environment where teams can thrive and innovate.</p>
+                        <ul class="features">
+                            <li><i class="fas fa-check-circle"></i> Leadership training</li>
+                            <li><i class="fas fa-check-circle"></i> Team building workshops</li>
+                            <li><i class="fas fa-check-circle"></i> Conflict resolution</li>
+                            <li><i class="fas fa-check-circle"></i> Performance coaching</li>
+                        </ul>
+                        <a href="#" class="btn">Learn More</a>
+                    </div>
+                </div>
+                
+                <div class="navigation">
+                    <div class="nav-btn prev">
+                        <i class="fas fa-arrow-left"></i>
+                    </div>
+                    <div class="nav-btn next">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                
+                <div class="indicator">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </activities-widget>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 Business Solutions. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const activities = document.querySelectorAll('.activity');
+            const dots = document.querySelectorAll('.dot');
+            const prevBtn = document.querySelector('.prev');
+            const nextBtn = document.querySelector('.next');
+            let currentIndex = 0;
+            
+            // Initialize the widget
+            function showActivity(index) {
+                // Hide all activities
+                activities.forEach(activity => activity.classList.remove('active'));
+                dots.forEach(dot => dot.classList.remove('active'));
+                
+                // Show the selected activity
+                activities[index].classList.add('active');
+                dots[index].classList.add('active');
+                currentIndex = index;
+            }
+            
+            // Next activity
+            function nextActivity() {
+                let nextIndex = currentIndex + 1;
+                if (nextIndex >= activities.length) {
+                    nextIndex = 0;
+                }
+                showActivity(nextIndex);
+            }
+            
+            // Previous activity
+            function prevActivity() {
+                let prevIndex = currentIndex - 1;
+                if (prevIndex < 0) {
+                    prevIndex = activities.length - 1;
+                }
+                showActivity(prevIndex);
+            }
+            
+            // Event listeners
+            nextBtn.addEventListener('click', nextActivity);
+            prevBtn.addEventListener('click', prevActivity);
+            
+            // Add click events to dots
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    showActivity(index);
+                });
+            });
+            
+            // Auto-rotate activities
+            let autoRotate = setInterval(nextActivity, 5000);
+            
+            // Pause auto-rotation when hovering over widget
+            const widget = document.querySelector('activities-widget');
+            widget.addEventListener('mouseenter', () => {
+                clearInterval(autoRotate);
+            });
+            
+            widget.addEventListener('mouseleave', () => {
+                autoRotate = setInterval(nextActivity, 5000);
+            });
+            
+            // Initialize with first activity
+            showActivity(0);
+        });
+    </script>
+</body>
+</html>

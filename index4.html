@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaScale - Fixed Mouse Trail</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @font-face {
+            font-family: "PPSupplyMono";
+            src: url("https://assets.codepen.io/7558/PPSupplyMono-Regular.ttf")
+                format("truetype");
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: "GT Standard";
+            src: url("https://assets.codepen.io/7558/GT-Standard-VF-Trial.woff2")
+                format("woff2-variations");
+            font-weight: 300 900;
+            font-stretch: 0% 150%;
+            font-style: normal;
+        }
+
+        :root {
+            --font-sans: "GT Standard", system-ui, "Segoe UI", Roboto, Helvetica, Arial,
+                sans-serif;
+            --font-mono: "PPSupplyMono", "Courier New", monospace;
+            --color-bg: #ff3300;
+            --color-text: #ffffff;
+            --color-accent: #000000;
+            --color-text-dark: #888888;
+            --color-text-darker: #666666;
+            --color-text-light: #5a5a5a;
+            --color-gradient-1: #3a3a3a;
+            --color-gradient-2: #3f3f3f;
+            --color-gradient-3: #444444;
+            --color-gradient-4: #494949;
+            --color-gradient-5: #4e4e4e;
+            --color-gradient-6: #535353;
+            --color-gradient-7: #585858;
+            --color-gradient-8: #5d5d5d;
+            --color-gradient-9: #626262;
+            --color-gradient-10: #676767;
+            --color-gradient-11: #6c6c6c;
+            --color-gradient-12: #717171;
+            --color-gradient-13: #767676;
+            --color-gradient-14: #7b7b7b;
+            --color-gradient-15: #808080;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: #000;
+            touch-action: pan-y;
+            color: var(--color-text);
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("https://assets.codepen.io/7558/noise-002.png");
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: screen;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            background-color: transparent;
+            padding: 2rem;
+        }
+
+        .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .logo-container {
+            display: block;
+            width: 3rem;
+            height: 1.5rem;
+            position: relative;
+        }
+
+        .logo-circles {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            width: 1.4rem;
+            height: 1.4rem;
+            background-color: var(--color-text);
+            top: 50%;
+        }
+
+        .circle-1 {
+            left: 0;
+            transform: translate(0, -50%);
+        }
+
+        .circle-2 {
+            left: 0.8rem;
+            transform: translate(0, -50%);
+            mix-blend-mode: exclusion;
+        }
+
+        .logo-container:hover .circle-1 {
+            transform: translate(-0.5rem, -50%);
+        }
+
+        .logo-container:hover .circle-2 {
+            transform: translate(0.5rem, -50%);
+        }
+
+        .effects {
+            text-align: left;
+        }
+
+        .social {
+            text-align: right;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        header a {
+            position: relative;
+            cursor: pointer;
+            color: var(--color-text);
+            padding: 0;
+            display: inline-block;
+            z-index: 1;
+            text-decoration: none;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            opacity: 0.7;
+            transition: color 0.3s ease;
+        }
+
+        header a::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background-color: var(--color-text);
+            z-index: -1;
+            transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        header a:hover::after {
+            width: 100%;
+        }
+
+        header a:hover {
+            color: #222220;
+            mix-blend-mode: difference;
+            opacity: 1;
+        }
+
+        header a.active {
+            opacity: 1;
+            color: #222220;
+            mix-blend-mode: difference;
+        }
+
+        header a.active::after {
+            width: 100%;
+        }
+
+        .hero-section {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Text Columns */
+        .text-columns {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1rem;
+            width: 100vw;
+            padding: 0 2rem;
+        }
+
+        .text-column {
+            grid-column: span 4;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .text-item {
+            font-family: var(--font-sans);
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            opacity: 0;
+            transform: translateY(20px);
+            filter: blur(10px);
+        }
+
+        .text-item:nth-child(1) {
+            color: var(--color-gradient-1);
+        }
+
+        .text-item:nth-child(2) {
+            color: var(--color-gradient-2);
+        }
+
+        .text-item:nth-child(3) {
+            color: var(--color-gradient-3);
+        }
+
+        .text-item:nth-child(4) {
+            color: var(--color-gradient-4);
+        }
+
+        .text-item:nth-child(5) {
+            color: var(--color-gradient-5);
+        }
+
+        .text-item:nth-child(6) {
+            color: var(--color-gradient-6);
+        }
+
+        .text-item:nth-child(7) {
+            color: var(--color-gradient-7);
+        }
+
+        .text-item:nth-child(8) {
+            color: var(--color-gradient-8);
+        }
+
+        .text-item:nth-child(9) {
+            color: var(--color-gradient-9);
+        }
+
+        .text-item:nth-child(10) {
+            color: var(--color-gradient-10);
+        }
+
+        .text-item:nth-child(11) {
+            color: var(--color-gradient-11);
+        }
+
+        .text-item:nth-child(12) {
+            color: var(--color-gradient-12);
+        }
+
+        .text-item:nth-child(13) {
+            color: var(--color-gradient-13);
+        }
+
+        .text-item:nth-child(14) {
+            color: var(--color-gradient-14);
+        }
+
+        .text-item:nth-child(15) {
+            color: var(--color-gradient-15);
+        }
+
+        .text-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0px);
+        }
+
+        /* Rotated Text - Right Bottom */
+        .rotated-text {
+            position: absolute;
+            right: 50px;
+            top: 0;
+            height: 100vh;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            align-items: center;
+        }
+
+        .rotated-item {
+            color: var(--color-text-dark);
+            font-family: var(--font-sans);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            transform: rotate(90deg);
+            transform-origin: center;
+            white-space: nowrap;
+            opacity: 0;
+            filter: blur(10px);
+        }
+
+        .rotated-item.visible {
+            opacity: 1;
+            filter: blur(0px);
+        }
+
+        .hero-svg {
+            width: 100vw;
+            height: auto;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Individual Letter Z-Indexes for layering effect */
+        .letter-f {
+            z-index: 13;
+        }
+
+        .letter-l {
+            z-index: 11;
+        }
+
+        .letter-a {
+            z-index: 13;
+        }
+
+        .letter-m {
+            z-index: 11;
+        }
+
+        .letter-e {
+            z-index: 13;
+        }
+
+        .trail-img {
+            position: absolute;
+            object-fit: cover;
+            transform-origin: center;
+            pointer-events: none;
+            will-change: transform;
+            z-index: 12;
+            border-radius: 50%;
+            opacity: 0.8;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .trail-image {
+            position: absolute;
+            overflow: hidden;
+            will-change: transform;
+            transform-origin: center;
+            backface-visibility: hidden;
+            transform: translate3d(0, 0, 0);
+            z-index: 12;
+        }
+
+        .image-fragment {
+            position: absolute;
+            overflow: hidden;
+            will-change: transform, clip-path;
+            backface-visibility: hidden;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .fragment-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .touch-instruction {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            opacity: 0.7;
+            display: none;
+            z-index: 20;
+        }
+
+        .speed-indicator {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 20;
+        }
+
+        .cursor-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            opacity: 0.6;
+            z-index: 20;
+        }
+
+        /* NovaScale Content Styles */
+        .novascale-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 15;
+            width: 80%;
+            max-width: 800px;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards 1s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -40%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .novascale-title {
+            font-family: var(--font-sans);
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            letter-spacing: -0.03em;
+        }
+
+        .novascale-subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+            letter-spacing: 0.1em;
+        }
+
+        .novascale-tagline {
+            font-family: var(--font-sans);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.3;
+        }
+
+        .novascale-description {
+            font-family: var(--font-sans);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .novascale-cta {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .cta-button {
+            padding: 0.8rem 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            background: transparent;
+            color: var(--color-text);
+            border: 1px solid var(--color-text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            background: var(--color-text);
+            color: #000;
+        }
+
+        .novascale-rating {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transform: translate(-50%, -50%);
+        }
+
+        @media (max-width: 1024px) {
+            .text-item {
+                font-size: 16px;
+            }
+            
+            .novascale-title {
+                font-size: 2.5rem;
+            }
+            
+            .novascale-tagline {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem;
+            }
+
+            .container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1.25rem;
+            }
+
+            .social {
+                text-align: left;
+            }
+
+            .text-columns {
+                display: none;
+            }
+
+            .rotated-text {
+                display: none;
+            }
+
+            .touch-instruction {
+                display: block;
+            }
+
+            .cursor-hint {
+                display: none;
+            }
+            
+            .novascale-content {
+                width: 90%;
+                padding: 1.5rem;
+            }
+            
+            .novascale-title {
+                font-size: 2rem;
+            }
+            
+            .novascale-tagline {
+                font-size: 1.1rem;
+            }
+            
+            .novascale-description {
+                font-size: 1rem;
+            }
+            
+            .cta-button {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.8rem;
+            }
+            
+            body {
+                cursor: default;
+            }
+            
+            .custom-cursor {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="custom-cursor"></div>
+    
+    <header>
+        <div class="container">
+            <div class="logo-container">
+                <div class="logo-circles">
+                    <div class="circle circle-1"></div>
+                    <div class="circle circle-2"></div>
+                </div>
+            </div>
+
+            <div class="effects">
+                <ul>
+                    <li><a href="#" data-effect="flame" class="active">Flame</a></li>
+                    <li><a href="#" data-effect="venetian">Venetian</a></li>
+                    <li><a href="#" data-effect="curtain">Curtain</a></li>
+                    <li><a href="#" data-effect="hexagon">Hexagon</a></li>
+                    <li><a href="#" data-effect="liquid">Liquid</a></li>
+                    <li><a href="#" data-effect="zoomsplit">Zoom Split</a></li>
+                </ul>
+            </div>
+
+            <div class="social">
+                <ul>
+                    <li><a href="https://instagram.com/filipz__">Instagram</a></li>
+                    <li><a href="https://x.com/filipz">X / Twitter</a></li>
+                    <li><a href="https://linkedin.com/in/filipzrnzevic">LinkedIn</a></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <!-- NovaScale Content -->
+        <div class="novascale-content">
+            <h1 class="novascale-title">NovaScale</h1>
+            <div class="novascale-subtitle">Trusted by 1,200+ growing teams</div>
+            <div class="novascale-tagline">Scale faster with NovaScale — your growth partner for digital-first brands.</div>
+            <div class="novascale-description">
+                We blend data-driven marketing, brand strategy and high-performance web experiences to convert visitors into loyal customers.
+            </div>
+            <div class="novascale-cta">
+                <a href="#" class="cta-button">Get free audit</a>
+                <a href="#" class="cta-button">Explore services</a>
+            </div>
+            <div class="novascale-rating">4.9/5 average rating across 300+ reviews</div>
+        </div>
+
+        <div class="text-columns">
+            <div class="text-column">
+                <span class="text-item">Silence</span>
+                <span class="text-item">Intuition</span>
+                <span class="text-item">Source</span>
+                <span class="text-item">Awareness</span>
+                <span class="text-item">Presence</span>
+                <span class="text-item">Breath</span>
+                <span class="text-item">Flow</span>
+                <span class="text-item">Surrender</span>
+                <span class="text-item">Process</span>
+                <span class="text-item">Emergence</span>
+                <span class="text-item">Channel</span>
+                <span class="text-item">Receptivity</span>
+                <span class="text-item">Simplicity</span>
+                <span class="text-item">Clarity</span>
+                <span class="text-item">Vulnerability</span>
+            </div>
+
+            <div class="text-column">
+                <span class="text-item">Listening</span>
+                <span class="text-item">Frequency</span>
+                <span class="text-item">Vibration</span>
+                <span class="text-item">Resonance</span>
+                <span class="text-item">Energy</span>
+                <span class="text-item">Field</span>
+                <span class="text-item">Dimension</span>
+                <span class="text-item">Consciousness</span>
+                <span class="text-item">Unity</span>
+                <span class="text-item">Form</span>
+                <span class="text-item">Function</span>
+                <span class="text-item">Beauty</span>
+                <span class="text-item">Harmony</span>
+                <span class="text-item">Balance</span>
+                <span class="text-item">Proportion</span>
+            </div>
+
+            <div class="text-column">
+                <span class="text-item">Rhythm</span>
+                <span class="text-item">Texture</span>
+                <span class="text-item">Beyond</span>
+                <span class="text-item">Possibility</span>
+                <span class="text-item">Potential</span>
+                <span class="text-item">Transcendence</span>
+                <span class="text-item">Evolution</span>
+                <span class="text-item">Transformation</span>
+                <span class="text-item">Awakening</span>
+                <span class="text-item">Creation</span>
+                <span class="text-item">Truth</span>
+                <span class="text-item">Nature</span>
+                <span class="text-item">Wonder</span>
+                <span class="text-item">Mystery</span>
+                <span class="text-item">Cosmos</span>
+            </div>
+        </div>
+
+        <div class="rotated-text">
+            <span class="rotated-item">Inspiration</span>
+            <span class="rotated-item">Discovery</span>
+            <span class="rotated-item">Expression</span>
+            <span class="rotated-item">Liberation</span>
+            <span class="rotated-item">Manifestation</span>
+        </div>
+
+        <div class="touch-instruction">Swipe your finger to see the magic unfold</div>
+        <div class="cursor-hint">
+            Move your cursor to create dynamic trails |
+            Click the nav to switch trail effects
+        </div>
+        <div class="speed-indicator"></div>
+    </section>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Custom cursor
+            const cursor = document.querySelector('.custom-cursor');
+            
+            // Update cursor position
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+            
+            // GSAP text animations
+            const animateTextColumns = () => {
+                console.log("Starting GSAP animations");
+                console.log("GSAP version:", gsap.version);
+                const tl = gsap.timeline();
+                // Animate text columns with stagger
+                tl.to(".text-item", {
+                    opacity: 1,
+                    y: 0,
+                    filter: "blur(0px)",
+                    duration: 0.8,
+                    ease: "power2.out",
+                    stagger: {
+                        amount: 3,
+                        from: "start"
+                    }
+                })
+                // Animate rotated text
+                .to(
+                    ".rotated-item",
+                    {
+                        opacity: 1,
+                        filter: "blur(0px)",
+                        duration: 0.8,
+                        ease: "power2.out",
+                        stagger: 0.2
+                    },
+                    "-=2"
+                );
+                console.log("GSAP timeline created");
+            };
+            // Start text animation after a brief delay
+            setTimeout(animateTextColumns, 200);
+
+            const container = document.querySelector(".hero-section");
+            const speedIndicator = document.querySelector(".speed-indicator");
+            const isMobile =
+                /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+                window.innerWidth <= 768;
+
+            const config = {
+                imageCount: 14,
+                imageLifespan: 600,
+                removalDelay: 16,
+                mouseThreshold: isMobile ? 20 : 10, // Reduced threshold for more responsive effect
+                scrollThreshold: 50,
+                inDuration: 600,
+                outDuration: 800,
+                inEasing: "cubic-bezier(.07,.5,.5,1)",
+                outEasing: "cubic-bezier(.87, 0, .13, 1)",
+                touchImageInterval: 40,
+                minMovementForImage: isMobile ? 3 : 5,
+                baseImageSize: isMobile ? 180 : 120, // Smaller base size for better trail effect
+                minImageSize: isMobile ? 120 : 80,
+                maxImageSize: isMobile ? 260 : 180,
+                baseRotation: 30,
+                maxRotationFactor: 3,
+                speedSmoothingFactor: 0.25,
+                showSpeedIndicator: true,
+                staggerRange: 50,
+                easing: {
+                    scale: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+                    reveal: "cubic-bezier(0.87, 0, 0.13, 1)"
+                }
+            };
+
+            const images = [
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-001.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-002.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-003.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-004.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-005.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-006.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-007.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-008.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-009.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-010.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-011.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-012.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-013.jpg",
+                "https://assets.codepen.io/7558/cr-blurry-orange-small-014.jpg"
+            ];
+
+            // Simplified pattern for flame effect
+            const PATTERNS = {
+                flame: {
+                    name: "Flame Trail",
+                    create: (container, imageSrc, size, x, y) => {
+                        // Create a simple image element
+                        const img = document.createElement("img");
+                        img.className = "trail-img";
+                        img.src = imageSrc;
+                        img.style.width = size + "px";
+                        img.style.height = size + "px";
+                        img.style.left = x + "px";
+                        img.style.top = y + "px";
+                        
+                        // Apply random rotation
+                        const rotation = (Math.random() - 0.5) * config.baseRotation;
+                        img.style.transform = `translate(-50%, -50%) rotate(${rotation}deg)`;
+                        
+                        return [
+                            {
+                                element: img,
+                                index: 0,
+                                reveal: () => {
+                                    gsap.fromTo(img, 
+                                        { opacity: 0, scale: 0.8 }, 
+                                        { opacity: 0.8, scale: 1, duration: 0.3 }
+                                    );
+                                },
+                                collapse: () => {
+                                    gsap.to(img, { 
+                                        opacity: 0, 
+                                        scale: 1.2, 
+                                        duration: 0.5,
+                                        onComplete: () => {
+                                            if (img.parentNode) {
+                                                img.parentNode.removeChild(img);
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        ];
+                    }
+                },
+                venetian: {
+                    name: "Venetian Blinds",
+                    create: (container, imageSrc, size, x, y) => {
+                        const img = document.createElement("img");
+                        img.className = "trail-img";
+                        img.src = imageSrc;
+                        img.style.width = size + "px";
+                        img.style.height = size + "px";
+                        img.style.left = x + "px";
+                        img.style.top = y + "px";
+                        img.style.opacity = "0.7";
+                        img.style.borderRadius = "4px";
+                        
+                        return [
+                            {
+                                element: img,
+                                index: 0,
+                                reveal: () => {
+                                    gsap.fromTo(img, 
+                                        { opacity: 0, scale: 0.8 }, 
+                                        { opacity: 0.7, scale: 1, duration: 0.3 }
+                                    );
+                                },
+                                collapse: () => {
+                                    gsap.to(img, { 
+                                        opacity: 0, 
+                                        scale: 1.2, 
+                                        duration: 0.5,
+                                        onComplete: () => {
+                                            if (img.parentNode) {
+                                                img.parentNode.removeChild(img);
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        ];
+                    }
+                },
+                // Other patterns simplified for demonstration
+                curtain: {
+                    name: "Curtain Reveal",
+                    create: (container, imageSrc, size, x, y) => {
+                        return PATTERNS.flame.create(container, imageSrc, size, x, y);
+                    }
+                },
+                hexagon: {
+                    name: "Hexagon Grid",
+                    create: (container, imageSrc, size, x, y) => {
+                        const img = document.createElement("img");
+                        img.className = "trail-img";
+                        img.src = imageSrc;
+                        img.style.width = size + "px";
+                        img.style.height = size + "px";
+                        img.style.left = x + "px";
+                        img.style.top = y + "px";
+                        img.style.borderRadius = "15%";
+                        img.style.clipPath = "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)";
+                        
+                        return [
+                            {
+                                element: img,
+                                index: 0,
+                                reveal: () => {
+                                    gsap.fromTo(img, 
+                                        { opacity: 0, scale: 0.8 }, 
+                                        { opacity: 0.7, scale: 1, duration: 0.3 }
+                                    );
+                                },
+                                collapse: () => {
+                                    gsap.to(img, { 
+                                        opacity: 0, 
+                                        scale: 1.2, 
+                                        duration: 0.5,
+                                        onComplete: () => {
+                                            if (img.parentNode) {
+                                                img.parentNode.removeChild(img);
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        ];
+                    }
+                },
+                liquid: {
+                    name: "Liquid Drops",
+                    create: (container, imageSrc, size, x, y) => {
+                        const img = document.createElement("img");
+                        img.className = "trail-img";
+                        img.src = imageSrc;
+                        img.style.width = size + "px";
+                        img.style.height = size + "px";
+                        img.style.left = x + "px";
+                        img.style.top = y + "px";
+                        img.style.borderRadius = "50%";
+                        
+                        return [
+                            {
+                                element: img,
+                                index: 0,
+                                reveal: () => {
+                                    gsap.fromTo(img, 
+                                        { opacity: 0, scale: 0.5 }, 
+                                        { opacity: 0.6, scale: 1, duration: 0.4 }
+                                    );
+                                },
+                                collapse: () => {
+                                    gsap.to(img, { 
+                                        opacity: 0, 
+                                        scale: 1.5, 
+                                        duration: 0.6,
+                                        onComplete: () => {
+                                            if (img.parentNode) {
+                                                img.parentNode.removeChild(img);
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        ];
+                    }
+                },
+                zoomsplit: {
+                    name: "Zoom Split",
+                    create: (container, imageSrc, size, x, y) => {
+                        const img = document.createElement("img");
+                        img.className = "trail-img";
+                        img.src = imageSrc;
+                        img.style.width = size + "px";
+                        img.style.height = size + "px";
+                        img.style.left = x + "px";
+                        img.style.top = y + "px";
+                        img.style.opacity = "0.9";
+                        
+                        return [
+                            {
+                                element: img,
+                                index: 0,
+                                reveal: () => {
+                                    gsap.fromTo(img, 
+                                        { opacity: 0, scale: 1.5 }, 
+                                        { opacity: 0.9, scale: 1, duration: 0.3 }
+                                    );
+                                },
+                                collapse: () => {
+                                    gsap.to(img, { 
+                                        opacity: 0, 
+                                        scale: 0.5, 
+                                        duration: 0.5,
+                                        onComplete: () => {
+                                            if (img.parentNode) {
+                                                img.parentNode.removeChild(img);
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        ];
+                    }
+                }
+            };
+
+            let currentEffect = "flame";
+            let lastMouseX = 0;
+            let lastMouseY = 0;
+            let mouseSpeed = 0;
+            let mouseDirection = 0;
+            let lastTimestamp = 0;
+            let activeImages = [];
+            let touchTimeout = null;
+            let lastTouchX = 0;
+            let lastTouchY = 0;
+            let lastTouchTime = 0;
+            let touchImageCounter = 0;
+
+            // Initialize effect buttons
+            const effectButtons = document.querySelectorAll(".effects a");
+            effectButtons.forEach(button => {
+                button.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    effectButtons.forEach(btn => btn.classList.remove("active"));
+                    button.classList.add("active");
+                    currentEffect = button.getAttribute("data-effect");
+                    
+                    // Update speed indicator text
+                    if (config.showSpeedIndicator) {
+                        speedIndicator.textContent = PATTERNS[currentEffect].name;
+                        speedIndicator.style.opacity = "1";
+                        setTimeout(() => {
+                            speedIndicator.style.opacity = "0";
+                        }, 2000);
+                    }
+                });
+            });
+
+            // Create image container - simplified version
+            const createImageContainer = (x, y) => {
+                const size = Math.min(
+                    Math.max(
+                        config.minImageSize,
+                        config.baseImageSize * (1 + mouseSpeed * 0.5)
+                    ),
+                    config.maxImageSize
+                );
+
+                const imageIndex = Math.floor(Math.random() * config.imageCount);
+                const imageSrc = images[imageIndex];
+
+                // Create image fragments based on current effect
+                const pattern = PATTERNS[currentEffect];
+                const fragments = pattern.create(container, imageSrc, size, x, y);
+
+                // Add all fragments to DOM
+                fragments.forEach(fragment => {
+                    document.querySelector(".hero-section").appendChild(fragment.element);
+                    fragment.reveal();
+                });
+                // Store reference for later removal
+    const imageData = {
+        element: fragments[0].element, // Store first element for cleanup
+        createdAt: Date.now(),
+        fragments: fragments
+    };
+
+    activeImages.push(imageData);
+
+    // Schedule removal
+    setTimeout(() => {
+        // Animate out the fragments
+        fragments.forEach(fragment => {
+            fragment.collapse();
+        });
+
+        // Remove from active images array after a delay
+        setTimeout(() => {
+            const index = activeImages.indexOf(imageData);
+            if (index > -1) {
+                activeImages.splice(index, 1);
+            }
+        }, config.removalDelay);
+    }, config.imageLifespan);
+
+    return imageData;
+};
+
+// Mouse movement tracking
+const handleMouseMove = (e) => {
+    const now = Date.now();
+    const deltaTime = now - lastTimestamp;
+    
+    if (deltaTime > 16) { // Limit to ~60fps
+        const deltaX = e.clientX - lastMouseX;
+        const deltaY = e.clientY - lastMouseY;
+        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        
+        // Calculate speed (pixels per second)
+        mouseSpeed = Math.min(1, distance / deltaTime * 16);
+        
+        // Update direction
+        if (distance > config.mouseThreshold) {
+            mouseDirection = Math.atan2(deltaY, deltaX);
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+            lastTimestamp = now;
+            
+            // Create trail image
+            createImageContainer(e.clientX, e.clientY);
+        }
+    }
+};
+
+// Touch movement tracking
+const handleTouchMove = (e) => {
+    e.preventDefault();
+    const touch = e.touches[0];
+    const now = Date.now();
+    
+    if (now - lastTouchTime > config.touchImageInterval) {
+        const deltaX = touch.clientX - lastTouchX;
+        const deltaY = touch.clientY - lastTouchY;
+        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        
+        if (distance > config.minMovementForImage) {
+            createImageContainer(touch.clientX, touch.clientY);
+            lastTouchX = touch.clientX;
+            lastTouchY = touch.clientY;
+            lastTouchTime = now;
+        }
+    }
+};
+
+// Initialize event listeners
+const initEventListeners = () => {
+    if (!isMobile) {
+        document.addEventListener("mousemove", handleMouseMove);
+    } else {
+        document.addEventListener("touchmove", handleTouchMove, { passive: false });
+    }
+};
+
+// Clean up old images periodically
+const cleanupOldImages = () => {
+    const now = Date.now();
+    for (let i = activeImages.length - 1; i >= 0; i--) {
+        if (now - activeImages[i].createdAt > config.imageLifespan + config.removalDelay + 1000) {
+            // Remove from DOM if still present
+            if (activeImages[i].element.parentNode) {
+                activeImages[i].element.parentNode.removeChild(activeImages[i].element);
+            }
+            activeImages.splice(i, 1);
+        }
+    }
+};
+
+// Initialize everything
+const init = () => {
+    initEventListeners();
+    setInterval(cleanupOldImages, 1000);
+    
+    // Show initial speed indicator
+    if (config.showSpeedIndicator) {
+        speedIndicator.textContent = PATTERNS[currentEffect].name;
+        speedIndicator.style.opacity = "1";
+        setTimeout(() => {
+            speedIndicator.style.opacity = "0";
+        }, 2000);
+    }
+};
+
+// Start the application
+init();
+
+// Handle resize events
+window.addEventListener("resize", () => {
+    // Reinitialize if switching between mobile/desktop
+    const wasMobile = isMobile;
+    const nowMobile = window.innerWidth <= 768;
+    
+    if (wasMobile !== nowMobile) {
+        // Remove all event listeners
+        document.removeEventListener("mousemove", handleMouseMove);
+        document.removeEventListener("touchmove", handleTouchMove);
+        
+        // Clear all active images
+        activeImages.forEach(image => {
+            if (image.element.parentNode) {
+                image.element.parentNode.removeChild(image.element);
+            }
+        });
+        activeImages = [];
+        
+        // Reinitialize
+        initEventListeners();
+    }
+});
+}); // <-- Add this closing brace to end the DOMContentLoaded event listener
+</script>
+</body>
+</html>
+                           

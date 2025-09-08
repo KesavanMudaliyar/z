@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Social Icons</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: rgb(18, 18, 18);
+            cursor: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 20px;
+            background: rgba(30, 30, 30, 0.8);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+        }
+
+        main {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button {
+            --size: 70px;
+            border: none;
+            min-width: var(--size);
+            min-height: var(--size);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            transition: all 0.3s ease;
+            cursor: none;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, 
+                rgba(255, 60, 60, 0.2), 
+                rgba(60, 60, 255, 0.2));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+
+        button:hover::before {
+            opacity: 1;
+        }
+
+        button ion-icon {
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:hover ion-icon {
+            transform: scale(1.2);
+        }
+
+        /* Facebook */
+        button:nth-child(1):hover {
+            background: rgba(59, 89, 152, 0.3);
+            box-shadow: 0 10px 20px rgba(59, 89, 152, 0.3);
+        }
+
+        /* Twitter */
+        button:nth-child(2):hover {
+            background: rgba(29, 161, 242, 0.3);
+            box-shadow: 0 10px 20px rgba(29, 161, 242, 0.3);
+        }
+
+        /* Instagram */
+        button:nth-child(3):hover {
+            background: rgba(225, 48, 108, 0.3);
+            box-shadow: 0 10px 20px rgba(225, 48, 108, 0.3);
+        }
+
+        /* YouTube */
+        button:nth-child(4):hover {
+            background: rgba(255, 0, 0, 0.3);
+            box-shadow: 0 10px 20px rgba(255, 0, 0, 0.3);
+        }
+
+        /* Dribbble */
+        button:nth-child(5):hover {
+            background: rgba(234, 76, 137, 0.3);
+            box-shadow: 0 10px 20px rgba(234, 76, 137, 0.3);
+        }
+
+        .cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 100;
+            transform: translate(-50%, -50%);
+        }
+        
+        .cursor--large {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgb(255, 60, 60);
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+        
+        .cursor--small {
+            width: 10px;
+            height: 10px;
+            background: rgb(255, 60, 60);
+            border-radius: 50%;
+        }
+
+        .support {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            padding: 10px;
+            display: flex;
+        }
+        
+        .support a {
+            margin: 0 10px;
+            color: #fff;
+            font-size: 1.8rem;
+            backface-visibility: hidden;
+            transition: all 150ms ease;
+        }
+        
+        .support a:hover {
+            transform: scale(1.1);
+        }
+
+        .instructions {
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        /* Animation classes for JS */
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .spin {
+            animation: spin 0.7s ease;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .bounce {
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Follow Us on Social Media</h1>
+        
+        <main>
+            <button data-platform="facebook">
+                <ion-icon name="logo-facebook"></ion-icon>
+            </button>
+            <button data-platform="twitter">
+                <ion-icon name="logo-twitter"></ion-icon>
+            </button>
+            <button data-platform="instagram">
+                <ion-icon name="logo-instagram"></ion-icon>
+            </button>
+            <button data-platform="youtube">
+                <ion-icon name="logo-youtube"></ion-icon>
+            </button>
+            <button data-platform="dribbble">
+                <ion-icon name="logo-dribbble"></ion-icon>
+            </button>
+        </main>
+
+        <p class="instructions">Hover over the icons to see color effects and animations. Click for special effects. Move your cursor to see the custom cursor.</p>
+    </div>
+
+    <div class="cursor cursor--large"></div>
+    <div class="cursor cursor--small"></div>
+
+    <div class="support">
+        <a href="https://twitter.com/DevLoop01" target="_blank"><i class="fab fa-twitter"></i></a>
+        <a href="https://dribbble.com/devloop01" target="_blank"><i class="fab fa-dribbble"></i></a>
+    </div>
+
+    <script>
+        console.clear();
+
+        const cursorOuter = document.querySelector(".cursor--large");
+        const cursorInner = document.querySelector(".cursor--small");
+        const buttons = document.querySelectorAll("main button");
+        let isStuck = false;
+        let mouse = {
+            x: -100,
+            y: -100,
+        };
+
+        // Add event listeners to buttons
+        buttons.forEach((button) => {
+            button.addEventListener("pointerenter", handleMouseEnter);
+            button.addEventListener("pointerleave", handleMouseLeave);
+            button.addEventListener("click", handleClick);
+        });
+
+        document.addEventListener("mousemove", updateCursorPosition);
+        document.addEventListener("mousedown", () => {
+            cursorInner.style.transform = "scale(2)";
+        });
+        document.addEventListener("mouseup", () => {
+            cursorInner.style.transform = "scale(1)";
+        });
+
+        function updateCursorPosition(e) {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            
+            // Update cursor positions
+            cursorOuter.style.left = mouse.x + 'px';
+            cursorOuter.style.top = mouse.y + 'px';
+            cursorInner.style.left = mouse.x + 'px';
+            cursorInner.style.top = mouse.y + 'px';
+        }
+
+        function handleMouseEnter(e) {
+            isStuck = true;
+            const targetBox = e.currentTarget.getBoundingClientRect();
+            const centerX = targetBox.left + targetBox.width / 2;
+            const centerY = targetBox.top + targetBox.height / 2;
+            
+            cursorOuter.style.width = targetBox.width + 'px';
+            cursorOuter.style.height = targetBox.width + 'px';
+            cursorOuter.style.borderRadius = '0';
+            cursorOuter.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+            cursorOuter.style.left = centerX + 'px';
+            cursorOuter.style.top = centerY + 'px';
+            cursorOuter.style.transform = 'translate(-50%, -50%)';
+            
+            // Add hover animation to the button
+            e.currentTarget.classList.add('pulse');
+            setTimeout(() => {
+                e.currentTarget.classList.remove('pulse');
+            }, 500);
+        }
+
+        function handleMouseLeave(e) {
+            isStuck = false;
+            cursorOuter.style.width = '40px';
+            cursorOuter.style.height = '40px';
+            cursorOuter.style.borderRadius = '50%';
+            cursorOuter.style.backgroundColor = 'transparent';
+            cursorOuter.style.transform = 'translate(-50%, -50%)';
+        }
+
+        function handleClick(e) {
+            const platform = e.currentTarget.dataset.platform;
+            
+            // Add different animation based on platform
+            switch(platform) {
+                case 'facebook':
+                    e.currentTarget.classList.add('spin');
+                    setTimeout(() => {
+                        e.currentTarget.classList.remove('spin');
+                    }, 700);
+                    break;
+                case 'twitter':
+                    e.currentTarget.classList.add('bounce');
+                    setTimeout(() => {
+                        e.currentTarget.classList.remove('bounce');
+                    }, 500);
+                    break;
+                case 'instagram':
+                    // Create a ripple effect
+                    const ripple = document.createElement('span');
+                    ripple.classList.add('ripple');
+                    e.currentTarget.appendChild(ripple);
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                    break;
+                case 'youtube':
+                    // Scale animation
+                    e.currentTarget.style.transform = 'scale(0.9)';
+                    setTimeout(() => {
+                        e.currentTarget.style.transform = '';
+                    }, 200);
+                    break;
+                case 'dribbble':
+                    // Color flash animation
+                    const originalBg = e.currentTarget.style.backgroundColor;
+                    e.currentTarget.style.backgroundColor = "rgba(234, 76, 137, 0.6)";
+                    setTimeout(() => {
+                        e.currentTarget.style.backgroundColor = originalBg;
+                    }, 300);
+                    break;
+            }
+            
+            // Simulate opening the social media page
+            console.log(`Opening ${platform} page...`);
+        }
+
+        // Add ripple effect for Instagram
+        const style = document.createElement('style');
+        style.textContent = `
+            .ripple {
+                position: absolute;
+                border-radius: 50%;
+                background-color: rgba(255, 255, 255, 0.4);
+                width: 100px;
+                height: 100px;
+                margin-top: -50px;
+                margin-left: -50px;
+                animation: ripple 0.6s linear;
+            }
+            
+            @keyframes ripple {
+                0% { transform: scale(0); opacity: 1; }
+                100% { transform: scale(2); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
